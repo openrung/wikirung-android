@@ -16,6 +16,10 @@ class YearInReviewAvailability(
         countryCode: String?,
         developerOverride: Boolean = false
     ): Boolean {
+        // Year in Review is the Wikimedia Foundation's campaign, in its branding: not in WikiRung.
+        if (BuildConfig.FLAVOR == "wikirung") {
+            return false
+        }
         // Rive requires GL ES 3.0, so no point in proceeding if the device doesn't support it.
         if (!DeviceUtil.isOpenGlEs3Supported) {
             return false

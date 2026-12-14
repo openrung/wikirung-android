@@ -1,0 +1,24 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- WikiRung: the OpenRung SDK showcase build. Like fdroid, it carries no closed-source services. -->
+    <application>
+        <meta-data
+            android:name="@string/preference_key_app_channel"
+            android:value="WikiRung"
+            tools:replace="android:value" />
+
+        <meta-data android:name="com.google.android.gms.wallet.api.enabled"
+            tools:node="remove"/>
+
+        <service
+            android:name=".push.WikipediaFirebaseMessagingService"
+            tools:node="remove"/>
+
+        <activity
+            android:name=".donate.GooglePayActivity"
+            tools:node="remove"/>
+
+    </application>
+
+</manifest>

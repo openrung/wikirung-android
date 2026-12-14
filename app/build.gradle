@@ -84,6 +84,10 @@ android {
         }
 
         // The build types created by the Baseline Profile plugin are release builds, so give them the release-only sources.
+        // WikiRung builds from the fdroid stand-ins: no closed-source services.
+        maybeCreate('wikirung').java.srcDirs += 'src/fdroid/java'
+        maybeCreate('wikirung').kotlin.srcDirs += 'src/fdroid/java'
+
         ['nonMinifiedRelease', 'benchmarkRelease'].forEach { name ->
             maybeCreate(name).java.srcDirs += 'src/release/java'
             maybeCreate(name).kotlin.srcDirs += 'src/release/java'
@@ -142,6 +146,14 @@ android {
             versionName computeVersionName(defaultConfig.versionCode, 'fdroid')
             signingConfig = signingConfigs.prod
         }
+        wikirung {
+            // The OpenRung SDK showcase: its own name, icon and package.
+            applicationId 'org.openrung.wikirung'
+            matchingFallbacks = ['fdroid']
+            minSdk = 26
+            ndk { abiFilters 'arm64-v8a' }
+            versionName computeVersionName(defaultConfig.versionCode, 'wikirung')
+        }
         custom {
             versionName computeVersionName(defaultConfig.versionCode, customChannel)
             // next line is for injecting a custom channel value into the custom/AndroidManifest.xml
@@ -191,6 +203,7 @@ dependencies {
     coreLibraryDesugaring libs.desugar.jdk.libs
 
     implementation project(':analytics:testkitchen')
+    implementation files('libs/openrung-sdk-android-0.3.3.aar')
 
     implementation libs.kotlin.stdlib.jdk8
     implementation libs.kotlinx.coroutines.core
@@ -342,3 +355,6 @@ private static Properties loadProperties(File file) {
     }
     return props
 }
+
+// WikiRung has no Firebase project, and google-services.json has no client for its package.
+tasks.matching { it.name ==~ /processWikirung.*GoogleServices/ }.configureEach { enabled = false }

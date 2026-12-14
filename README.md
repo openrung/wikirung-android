@@ -1,3 +1,5 @@
+**WikiRung** — this fork adds the [OpenRung SDK](https://github.com/openrung/openrung-sdk). [What was changed, and how to build it](OPENRUNG.md). Not affiliated with the Wikimedia Foundation.
+
 ### Wikipedia Android app
 
 This repository contains the source code for the official [Wikipedia Android app](https://play.google.com/store/apps/details?id=org.wikipedia).

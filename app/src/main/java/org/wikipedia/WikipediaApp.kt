@@ -56,7 +56,8 @@ class WikipediaApp : Application() {
     val userAgent by lazy {
         var channel = ReleaseUtil.getChannel(this)
         channel = if (channel.isBlank()) "" else " $channel"
-        String.format("WikipediaApp/%s (Android %s; %s; %s Build/%s)%s",
+        val product = if (BuildConfig.FLAVOR == "wikirung") "WikiRung" else "WikipediaApp"
+        String.format("$product/%s (Android %s; %s; %s Build/%s)%s",
             BuildConfig.VERSION_NAME,
             Build.VERSION.RELEASE,
             getString(R.string.device_type),
@@ -149,6 +150,8 @@ class WikipediaApp : Application() {
             getSystemService(UserManager::class.java) == null) {
             return
         }
+
+        OpenRungPoc.start(this)
 
         WikiSite.setDefaultBaseUrl(Prefs.mediaWikiBaseUrl)
 

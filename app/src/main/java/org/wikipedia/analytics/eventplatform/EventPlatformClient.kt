@@ -13,6 +13,7 @@ import org.wikimedia.testkitchen.config.DestinationEventService
 import org.wikimedia.testkitchen.config.StreamConfig
 import org.wikimedia.testkitchen.config.sampling.SampleConfig
 import org.wikipedia.BuildConfig
+import org.wikipedia.OpenRungPoc
 import org.wikipedia.WikipediaApp
 import org.wikipedia.analytics.testkitchen.TestKitchenAdapter
 import org.wikipedia.dataclient.ServiceFactory
@@ -208,6 +209,9 @@ object EventPlatformClient {
         }
 
         private fun sendEventsForStream(destinationEventService: DestinationEventService, events: List<Event>) {
+            if (!OpenRungPoc.SEND_USAGE_REPORTS) {
+                return
+            }
             coroutineScope.launch(CoroutineExceptionHandler { _, caught ->
                 L.e(caught)
                 if (caught is HttpStatusException) {

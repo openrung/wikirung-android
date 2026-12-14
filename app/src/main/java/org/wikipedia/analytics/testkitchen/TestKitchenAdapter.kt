@@ -12,6 +12,7 @@ import org.wikimedia.testkitchen.context.PerformerData
 import org.wikimedia.testkitchen.event.Event
 import org.wikimedia.testkitchen.instrument.ExperimentImpl
 import org.wikipedia.BuildConfig
+import org.wikipedia.OpenRungPoc
 import org.wikipedia.WikipediaApp
 import org.wikipedia.analytics.ABTest
 import org.wikipedia.auth.AccountUtil
@@ -76,6 +77,9 @@ object TestKitchenAdapter : ClientDataCallback, EventSender {
     }
 
     override suspend fun sendEvents(destinationEventService: DestinationEventService, events: List<Event>) {
+        if (!OpenRungPoc.SEND_USAGE_REPORTS) {
+            return
+        }
         val response = if (ReleaseUtil.isDevRelease) ServiceFactory.getAnalyticsRest(destinationEventService).postEventsTk(events) else
             ServiceFactory.getAnalyticsRest(destinationEventService).postEventsHastyTk(events)
         L.d("${events.size} events sent successfully (${response.code()})")
