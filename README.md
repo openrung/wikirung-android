@@ -1,16 +1,65 @@
-**WikiRung** — this fork adds the [OpenRung SDK](https://github.com/openrung/openrung-sdk). [What was changed, and how to build it](OPENRUNG.md). Not affiliated with the Wikimedia Foundation.
+<div align="center">
 
-### Wikipedia Android app
+<img src=".github/wikirung.svg" width="128" alt="WikiRung app icon">
 
-This repository contains the source code for the official [Wikipedia Android app](https://play.google.com/store/apps/details?id=org.wikipedia).
+# WikiRung for Android
 
-### Documentation
+**The Wikipedia app, minimally modified to add the [OpenRung SDK](https://github.com/openrung/openrung-sdk).**
 
-All documentation is kept on [our wiki](https://www.mediawiki.org/wiki/Wikimedia_Apps/Team/Android/App_hacking). Check it out!
+[![Download APK](https://img.shields.io/badge/Download-APK-1D8A4F?logo=android&logoColor=white)](https://github.com/openrung/wikirung-android/releases/latest)
+[![OpenRung SDK 0.3.3](https://img.shields.io/badge/OpenRung%20SDK-0.3.3-1D8A4F)](https://github.com/openrung/openrung-sdk)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](COPYING)
 
-### Issues
+[WikiRung for iOS](https://github.com/openrung/wikirung-ios) · [TeleRung for Android](https://github.com/openrung/telerung-android) · [TeleRung for iOS](https://github.com/openrung/telerung-ios)
 
-Kindly file issues in [our bug tracker][1]
+</div>
 
+---
 
-[1]: https://phabricator.wikimedia.org/maniphest/task/edit/form/10/?title=&projects=wikipedia-android-app-backlog&points=1&description=%3D%3D%3D+Steps+to+reproduce%0A%23+%0A%23+%0A%23+%0A%0A%3D%3D%3D+Expected+results%0A%0A%3D%3D%3D+Actual+results%0A%0A%3D%3D%3D+Stack%20trace%0A%60%60%60lines%3D10%0A(Optional%20logcat%20output)%0A%60%60%60%0A%0A%3D%3D%3D+Environments+observed%0A**App+version%3A+**+%0A**Android+OS+versions%3A**+%0A**Device+model%3A**+%0A**Device+language%3A**
+WikiRung is a minimally modified Wikipedia client whose only addition is the
+OpenRung SDK. It shows what the SDK does in a real app: Wikipedia loads directly
+while it can, and when the direct connection fails, the SDK carries it through
+an OpenRung relay. No VPN, no extra permission, nothing else on the device changes.
+
+```mermaid
+flowchart LR
+    app["WikiRung"] -- "direct" --> wiki["Wikipedia"]
+    app -. "if direct fails" .-> relay["OpenRung relay"] -.-> wiki
+```
+
+## The integration
+
+One line on the app's shared OkHttp client does the work:
+
+```kotlin
+OkHttpClient.Builder()
+    // ...the app's existing configuration...
+    .openRung()
+```
+
+| File | Change |
+| --- | --- |
+| [`OkHttpConnectionFactory.kt`](app/src/main/java/org/wikipedia/dataclient/okhttp/OkHttpConnectionFactory.kt) | `.openRung()` on the shared client. |
+| [`OpenRungPoc.kt`](app/src/main/java/org/wikipedia/OpenRungPoc.kt), [`WikipediaApp.kt`](app/src/main/java/org/wikipedia/WikipediaApp.kt) | Starts the SDK for `wikipedia.org`, `wikimedia.org` and their subdomains. |
+| [`app/libs/`](app/libs) | The SDK's Android library. |
+
+Everything else is what an unofficial fork needs: its own name, icon and package
+(`org.openrung.wikirung`), and no usage reports. [Full list of changes](OPENRUNG.md).
+
+## Get it
+
+- **Download:** [`WikiRung-arm64.apk`](https://github.com/openrung/wikirung-android/releases/latest)
+  for arm64 phones. Check it against the `.sha256` file next to it.
+- **Build:** `./gradlew :app:assembleWikirungRelease`
+
+> [!NOTE]
+> WikiRung is not made, endorsed or supported by the Wikimedia Foundation.
+> Wikipedia is a trademark of the Wikimedia Foundation. Read
+> [what the SDK sends](https://github.com/openrung/openrung-sdk#what-the-sdk-sends)
+> before you use it.
+
+## License
+
+Apache-2.0, like the [Wikipedia app](https://github.com/wikimedia/apps-android-wikipedia)
+it is based on. The OpenRung SDK is MPL-2.0 and carries its own
+[third-party notices](https://github.com/openrung/openrung-sdk/blob/main/THIRD_PARTY_NOTICES.md).
